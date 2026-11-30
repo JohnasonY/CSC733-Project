@@ -1,0 +1,14 @@
+{
+  "question_id": "synthetic_001",
+  "reasoning_effort": "high",
+  "events": [
+    {
+      "event_type": "discovery",
+      "method_id": "method_1",
+      "method_description": "Synthetic derivation example",
+      "candidate_answer": 42,
+      "invalidated_method_id": null,
+      "supporting_quote": "The answer is 42."
+    }
+  ]
+}

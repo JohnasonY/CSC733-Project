@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Extracted reasoning events",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "event_type",
+      "method_id",
+      "method_description",
+      "candidate_answer",
+      "invalidated_method_id",
+      "supporting_quote"
+    ],
+    "properties": {
+      "event_type": {
+        "enum": [
+          "discovery",
+          "confirmation",
+          "contradiction",
+          "repetition",
+          "retraction"
+        ]
+      },
+      "method_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1
+      },
+      "method_description": {
+        "type": "string",
+        "minLength": 1
+      },
+      "candidate_answer": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 999
+      },
+      "invalidated_method_id": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "minLength": 1
+      },
+      "supporting_quote": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "event_type": {
+              "const": "retraction"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "method_id": {
+              "type": "null"
+            },
+            "candidate_answer": {
+              "type": "null"
+            },
+            "invalidated_method_id": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "method_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "candidate_answer": {
+              "type": "integer"
+            },
+            "invalidated_method_id": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

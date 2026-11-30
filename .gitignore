@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.env
+mlruns/
+mlartifacts/
+results/*
+!results/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/annotations/*
+!data/annotations/.gitkeep
+data/ground_truth/*
+!data/ground_truth/.gitkeep

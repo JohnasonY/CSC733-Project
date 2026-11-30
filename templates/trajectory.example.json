@@ -1,0 +1,24 @@
+[
+  {
+    "question_id": "synthetic_001",
+    "reasoning_effort": "high",
+    "token_position": null,
+    "event": {
+      "event_type": "discovery",
+      "method_id": "method_1",
+      "method_description": "Synthetic derivation example",
+      "candidate_answer": 42,
+      "invalidated_method_id": null,
+      "supporting_quote": "The answer is 42."
+    },
+    "best_supported_answer": 42,
+    "confidence": 0.6666666666666666,
+    "candidate_scores": {
+      "42": 0.6666666666666666
+    },
+    "evidence": {
+      "method_1": 42
+    },
+    "event_index": 0
+  }
+]

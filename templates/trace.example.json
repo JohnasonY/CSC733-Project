@@ -1,0 +1,6 @@
+{
+  "question_id": "synthetic_001",
+  "question": "What is 6 times 7?",
+  "reasoning_effort": "high",
+  "reasoning_text": "The answer is 42."
+}
