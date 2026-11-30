@@ -9,44 +9,86 @@ those events to calculate confidence. There is no segmentation or online stoppin
 ## Structure
 
 ```text
-confidence_system/
-├── main.py
-├── llm_client.py
-├── event_extractor.py
-├── confidence_tracker.py
-├── evaluator.py
-├── visualizer.py
-├── config.py
-└── prompts/
-    └── event_extraction.txt
+CSC733-Project/
+├── src/
+│   ├── main.py
+│   ├── llm_client.py
+│   ├── event_extractor.py
+│   ├── confidence_tracker.py
+│   ├── evaluator.py
+│   ├── visualizer.py
+│   ├── config.py
+│   └── prompts/
+│       └── event_extraction.txt
+├── data/
+│   ├── raw/
+│   ├── annotations/
+│   └── ground_truth/
+├── templates/
+│   ├── trace.example.json
+│   ├── annotation.example.json
+│   ├── event.schema.json
+│   ├── trajectory.example.json
+│   └── ground_truth.example.json
+├── results/
+├── tests/
+│   └── README.md
+├── .env.example
+├── .gitignore
+├── pyproject.toml
+└── README.md
 ```
 
-`event_extractor.py` owns the event contract and prompt loader. `main.py` will
-coordinate loading saved traces, extraction, event replay and optional MLflow
-logging. The project uses a Python namespace package, so no `__init__.py` is needed.
-Supporting JSON templates live in `templates/`; local traces, annotations and
-separate evaluation labels belong in `data/`. Generated artifacts go in `results/`.
-`tests/README.md` lists behavioral checks for future implementation.
+### Module responsibilities
 
-## Setup
+| File | Responsibility |
+| --- | --- |
+| `src/main.py` | Entry point; currently displays configuration. Will coordinate offline experiments and optional MLflow logging. |
+| `src/llm_client.py` | Interface for the pretrained extractor; OpenRouter requests, retries and usage tracking remain to be implemented. |
+| `src/event_extractor.py` | Defines `ReasoningEvent`, loads the prompt, and provides the full-trace extraction interface. JSON and event validation remain to be implemented. |
+| `src/confidence_tracker.py` | Template for maintaining active evidence and calculating deterministic confidence scores. |
+| `src/evaluator.py` | Template for comparing extracted events and confidence scores with annotations and ground truth. |
+| `src/visualizer.py` | Template for plotting confidence trajectories by event index. |
+| `src/config.py` | Experiment defaults, including offline processing, LLM extraction and smoothing parameters. |
+| `src/prompts/event_extraction.txt` | Instructions for extracting chronologically ordered events without solving the problem or assigning confidence. |
+
+### Data and supporting files
+
+- `data/raw/`: saved reasoning traces and their original questions.
+- `data/annotations/`: manually labeled events for evaluating extraction.
+- `data/ground_truth/`: answer labels used only during evaluation.
+- `templates/`: synthetic JSON examples and the extractor response schema.
+- `results/`: generated events, confidence histories, metrics and plots.
+- `tests/README.md`: planned behavioral checks; automated tests are not implemented yet.
+- `.env.example`: placeholders for OpenRouter credentials, model selection and MLflow settings.
+- `pyproject.toml`: project metadata and optional dependency groups.
+
+## Setup and current status
+
+Requires Python 3.10 or newer. Run commands from the repository root:
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[api,experiments,dev]'
 cp .env.example .env
-confidence-system --show-config
+python3 -m src.main --show-config
 ```
 
-Without installation, inspect defaults with:
+Configuration inspection uses only the Python standard library. Run `src.main` as
+a module so its relative imports resolve; do not run `python src/main.py` directly.
+The current directory works as a namespace package without an `__init__.py`.
 
-```sh
-python3 -m confidence_system.main --show-config
-```
+The scaffold does not load `.env`, call APIs or run experiments yet. Choose an
+`EXTRACTOR_MODEL` and add your OpenRouter key locally when implementing live
+extraction. Unfinished operations raise `NotImplementedError`.
 
-Choose `EXTRACTOR_MODEL` and add your OpenRouter key locally when ready. The
-scaffold does not load `.env`, call APIs or run experiments yet. Unfinished
-operations raise `NotImplementedError`. Dependencies are optional and not locked.
+**Packaging note:** `pyproject.toml` still targets the former `confidence_system`
+package in its package discovery, prompt data and console entry point. Those
+settings need to be aligned with `src/` before using an installed
+`confidence-system` command. For now, use the module command above. Optional
+dependency groups are declared for API access, experiments and development;
+dependencies are not locked.
+
 All sample records are synthetic format examples, not experimental results.
 
 ## Offline workflow to implement
@@ -70,6 +112,10 @@ Count each distinct active method once; repetitions add no votes. Retractions
 remove invalidated evidence. Return no best answer for empty evidence or a tie,
 and preserve per-candidate scores. These are heuristic support scores, not
 calibrated correctness probabilities or a distribution over candidates.
+
+Full-trace extraction can be influenced by later conclusions. Its trajectories
+represent reconstructed confidence, not validated real-time confidence; compare
+extracted events with manual annotations to assess this limitation.
 
 Use event index for trajectories; include token positions only when measured.
 Local data, results, credentials and MLflow artifacts are excluded from Git.
